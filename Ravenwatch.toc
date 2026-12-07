@@ -7,7 +7,7 @@
 ## SavedVariables: RavenwatchDB
 ## OptionalDeps: Ravenwatch_Muninn
 ## AddonCompartmentFunc: Ravenwatch_Toggle
-## X-Website: https://github.com/OWNER/ravenwatch
+## X-Website: https://github.com/tinidayim/ravenwatch
 
 Locale.lua
 Core.lua
