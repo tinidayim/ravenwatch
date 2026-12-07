@@ -201,6 +201,52 @@ function ns.AwayLines(since)
   return lines
 end
 
+-- Weekly rivalry ------------------------------------------------------------
+
+ns.WEEK = 7 * 86400
+-- Points per deed. Deaths score nothing; they only earn a title.
+ns.POINTS = { LEVEL = 10, BOSS = 5, MOUNT = 5, ITEM = 3, ZONE = 2, SKILL = 1 }
+
+-- The week starts at the game's weekly reset, so friends on one region agree.
+-- Without that API: Monday 00:00 local time.
+function ns.WeekStart()
+  local now = time()
+  local left = C_DateAndTime and C_DateAndTime.GetSecondsUntilWeeklyReset and safe(C_DateAndTime.GetSecondsUntilWeeklyReset())
+  if left and left > 0 then return now + left - ns.WEEK end
+  local d = date("*t", now)
+  return now - ((d.wday + 5) % 7) * 86400 - d.hour * 3600 - d.min * 60 - d.sec
+end
+
+-- Deeds and points of each player in [from, to), best first.
+function ns.Rivalry(players, from, to)
+  local board = {}
+  for _, p in ipairs(players) do
+    local s = { name = p.name, points = 0, n = {} }
+    for _, e in ipairs(p.log or {}) do
+      local t = tonumber(e.t)
+      if t and t >= from and t < to and e.k then
+        s.n[e.k] = (s.n[e.k] or 0) + 1
+        s.points = s.points + (ns.POINTS[e.k] or 0)
+      end
+    end
+    board[#board + 1] = s
+  end
+  table.sort(board, function(a, b)
+    if a.points ~= b.points then return a.points > b.points end
+    return a.name < b.name
+  end)
+  return board
+end
+
+-- "A" or "A & B" for first place and their points; nil when nobody scored.
+function ns.Champions(board)
+  local top = board[1] and board[1].points or 0
+  if top == 0 then return nil end
+  local names = {}
+  for _, s in ipairs(board) do if s.points == top then names[#names + 1] = s.name end end
+  return table.concat(names, " & "), top
+end
+
 function ns.ChooseLang(code)
   if not ns.SetLang(code) then return false end
   DB.lang = code

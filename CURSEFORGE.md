@@ -7,6 +7,7 @@
 - **While you were away:** a card at login. "Kaan: level 19 -> 23, 4 bosses slain, [Thane's Iron Bracers], now in Riverglades."
 - **Companions:** every character of every friend, with level, XP, zone, gold, item level, professions and when they were last seen.
 - **Chronicle:** one timeline for the whole party. Level ups, new zones, boss kills, deaths, rare items (with tooltips), profession milestones, new mounts.
+- **Rivalry:** a weekly race. Deeds earn points, the leaders of each kind earn a title, and last week's champion is crowned at your first login of the new week.
 
 ## How it works without playing together
 

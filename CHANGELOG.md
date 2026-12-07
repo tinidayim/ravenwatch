@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Rivalry tab: a weekly race between friends. Level ups, boss kills, rare items, mounts, new zones and profession milestones earn points; the week follows the game's weekly reset.
+- Titles of the week for whoever leads each kind of deed, including the one who died most.
+- On your first login of a new week, the "While you were away" card crowns last week's champion.
+
 ## v0.1.0
 
 - First release for WoW: Forever.

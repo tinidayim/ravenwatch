@@ -187,28 +187,72 @@ local function chronicleItems()
   return items
 end
 
+local MEDAL = { "Interface\\Icons\\INV_Misc_Coin_01", "Interface\\Icons\\INV_Misc_Coin_03", "Interface\\Icons\\INV_Misc_Coin_05" }
+local ORDER = { "LEVEL", "BOSS", "ITEM", "MOUNT", "ZONE", "SKILL", "DEATH" }
+
+local function rivalryItems()
+  local start = ns.WeekStart()
+  local left = start + ns.WEEK - time()
+  local board = ns.Rivalry(players(), start, start + ns.WEEK)
+  local items = { { h = 26, title = "|cffffd100" .. L.WEEK .. "|r",
+    right = L.RESETS:format(math.floor(left / 86400), math.floor(left % 86400 / 3600)) } }
+  local scored = board[1].points > 0
+  if scored then
+    local rank = 0
+    for i, s in ipairs(board) do
+      if i == 1 or s.points ~= board[i - 1].points then rank = i end
+      local deeds = {}
+      for _, k in ipairs(ORDER) do
+        if s.n[k] then deeds[#deeds + 1] = "|T" .. KIND_ICON[k] .. ":14|t " .. s.n[k] end
+      end
+      items[#items + 1] = { h = 42, icon = MEDAL[rank], title = rank .. ". " .. s.name,
+        right = L.POINTS:format(s.points), sub = table.concat(deeds, "    ") }
+    end
+    items[#items + 1] = { h = 26, title = "|cffffd100" .. L.TITLES .. "|r" }
+    for _, k in ipairs(ORDER) do
+      local best, names = 0, {}
+      for _, s in ipairs(board) do
+        local n = s.n[k] or 0
+        if n > best then best, names = n, { s.name } elseif n > 0 and n == best then names[#names + 1] = s.name end
+      end
+      if best > 0 then
+        items[#items + 1] = { h = 36, icon = KIND_ICON[k], title = L["T_" .. k], sub = table.concat(names, ", ") .. "  (" .. best .. ")" }
+      end
+    end
+  end
+  local champ, pts = ns.Champions(ns.Rivalry(players(), start - ns.WEEK, start))
+  if champ then items[#items + 1] = { h = 30, icon = MEDAL[1], title = L.LAST_CHAMP:format(champ), right = L.POINTS:format(pts) } end
+  return items, scored
+end
+
+local TABS = { partyItems, chronicleItems, rivalryItems }
+
 function ns.Refresh()
   if not f:IsShown() or not ns.DB then return end
-  local items = f.tab == 2 and chronicleItems() or partyItems()
+  local items, scored = TABS[f.tab]()
   fill(items)
   for i, it in ipairs(items) do
     if it.coords then rows[i].icon:SetTexCoord(unpack(it.coords)) else rows[i].icon:SetTexCoord(0, 1, 0, 1) end
   end
-  local none = next(ns.Friends()) == nil
-  empty:SetText(f.tab == 2 and #items == 0 and L.EMPTY_LOG or (f.tab ~= 2 and none and L.NO_FRIENDS) or "")
+  local msg = ""
+  if f.tab == 1 and next(ns.Friends()) == nil then msg = L.NO_FRIENDS
+  elseif f.tab == 2 and #items == 0 then msg = L.EMPTY_LOG
+  elseif f.tab == 3 and not scored then msg = L.NO_DEEDS end
+  empty:SetText(msg)
   empty:ClearAllPoints()
   empty:SetPoint("TOP", 0, -(list:GetHeight() + 24))
   f.tabs[1]:SetText(L.TAB_PARTY)
   f.tabs[2]:SetText(L.TAB_CHRONICLE)
+  f.tabs[3]:SetText(L.TAB_RIVALRY)
   if f.lang and f.lang.GenerateMenu then f.lang:GenerateMenu() end
 end
 
 f.tabs = {}
-for i = 1, 2 do
+for i = 1, 3 do
   local t = CreateFrame("Button", "RavenwatchFrameTab" .. i, f, "PanelTabButtonTemplate")
   t:SetID(i)
-  if i == 1 then t:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 12, 2) else t:SetPoint("LEFT", f.tabs[1], "RIGHT", -14, 0) end
-  t:SetText(i == 1 and L.TAB_PARTY or L.TAB_CHRONICLE)
+  if i == 1 then t:SetPoint("TOPLEFT", f, "BOTTOMLEFT", 12, 2) else t:SetPoint("LEFT", f.tabs[i - 1], "RIGHT", -14, 0) end
+  t:SetText(({ L.TAB_PARTY, L.TAB_CHRONICLE, L.TAB_RIVALRY })[i])
   if PanelTemplates_TabResize then PanelTemplates_TabResize(t, 0) end
   t:SetScript("OnClick", function()
     PanelTemplates_SetTab(f, i)
@@ -218,7 +262,7 @@ for i = 1, 2 do
   end)
   f.tabs[i] = t
 end
-PanelTemplates_SetNumTabs(f, 2)
+PanelTemplates_SetNumTabs(f, 3)
 PanelTemplates_SetTab(f, 1)
 f.tab = 1
 f:SetScript("OnShow", function() PlaySound(SOUNDKIT.IG_SPELLBOOK_OPEN); ns.Refresh() end)
@@ -271,6 +315,12 @@ open:SetScript("OnClick", function() away:Hide(); f:Show() end)
 
 function ns.ShowAway(auto)
   local lines = ns.AwayLines(ns.lastOut or (time() - 3 * 86400))
+  -- First login of a new week: crown last week's champion.
+  local start = ns.WeekStart()
+  if ns.lastOut and ns.lastOut < start then
+    local champ, pts = ns.Champions(ns.Rivalry(players(), start - ns.WEEK, start))
+    if champ then table.insert(lines, 1, "|T" .. MEDAL[1] .. ":14|t " .. L.LAST_CHAMP:format(champ) .. " (" .. L.POINTS:format(pts) .. ")") end
+  end
   if auto and #lines == 0 then return end
   away.title:SetText(L.AWAY_TITLE)
   away.body:SetText(#lines > 0 and table.concat(lines, "\n") or L.AWAY_NONE)

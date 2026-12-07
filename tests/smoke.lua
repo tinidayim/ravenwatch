@@ -91,6 +91,10 @@ local SECRET = {}
 issecretvalue = function(v) return v == SECRET end
 local clientLocale = "enUS"
 GetLocale = function() return clientLocale end
+date = os.date
+-- The weekly reset was 50 seconds ago, so Elif's news below belongs to last week.
+local reset = clock - 50 + 7 * 86400
+C_DateAndTime = { GetSecondsUntilWeeklyReset = function() return reset - clock end }
 
 -- Friend data, as Huginn writes it.
 if muninn then
@@ -134,6 +138,9 @@ expect(#DB.chars["Player-1-AAAA"].prof == 2, "professions with nil holes are all
 local away = _G.RavenwatchAway
 expect(away:IsShown(), "away card shows when a friend has news")
 expect((away.body:GetText() or ""):find("Elif"), "away card names the friend: " .. tostring(away.body:GetText()))
+if not muninn then
+  expect(away.body:GetText():find("Last week's champion: Elif", 1, true), "new week crowns last week's champion")
+end
 
 clock = clock + 10
 level = 21; fire("PLAYER_LEVEL_UP", 21)
@@ -153,12 +160,33 @@ for _, e in ipairs(DB.log) do kinds[#kinds + 1] = e.k end
 expect(table.concat(kinds, ",") == "LEVEL,ZONE,BOSS,ITEM,SKILL,DEATH,MOUNT", "logged kinds: " .. table.concat(kinds, ","))
 expect(DB.log[1].id ~= DB.log[2].id and DB.log[1].id:find("^" .. DB.install), "ids are unique and carry the install code")
 
-for i = 1, 700 do fire("PLAYER_DEAD") end
-expect(#DB.log == 600, "log is capped at 600, got " .. #DB.log)
+-- Weekly rivalry: points, ties, bad entries, last week left out.
+local ws = ns.WeekStart()
+expect(ws == clock - 50 - 10, "week starts at the weekly reset")
+local board = ns.Rivalry({
+  { name = "B", log = { { t = ws + 3, k = "DEATH" }, { t = ws + 4, k = "ZONE" }, { k = "LEVEL" }, { t = "x", k = "BOSS" } } },
+  { name = "A", log = { { t = ws + 1, k = "LEVEL" }, { t = ws + 2, k = "BOSS" }, { t = ws - 5, k = "LEVEL" } } },
+  { name = "C", log = { { t = ws + 1, k = "LEVEL" }, { t = ws + 9, k = "BOSS" } } },
+}, ws, ws + ns.WEEK)
+expect(board[1].points == 15 and board[3].name == "B" and board[3].points == 2 and board[3].n.DEATH == 1, "rivalry points")
+expect(ns.Champions(board) == "A & C", "a tie shares the crown")
+expect(ns.Champions(ns.Rivalry({ { name = "A", log = {} } }, ws, ws + 1)) == nil, "nobody scored, no champion")
+local saved = C_DateAndTime; C_DateAndTime = nil
+local mon = os.date("*t", ns.WeekStart())
+expect(mon.wday == 2 and mon.hour == 0 and mon.min == 0 and mon.sec == 0, "without the reset API the week starts Monday 00:00")
+C_DateAndTime = saved
 
 SlashCmdList.RAVENWATCH("")
 expect(_G.RavenwatchFrame:IsShown(), "/ravenwatch opens the window")
+_G.RavenwatchFrameTab3._scripts.OnClick()
+local top
+for _, fr in ipairs(frames) do if fr._text == "1. You" then top = fr end end
+expect(top, "rivalry tab ranks you first this week")
 _G.RavenwatchFrameTab2._scripts.OnClick()
+
+for i = 1, 700 do fire("PLAYER_DEAD") end
+expect(#DB.log == 600, "log is capped at 600, got " .. #DB.log)
+
 SlashCmdList.RAVENWATCH("lang tr")
 expect(DB.lang == "tr" and ns.L.TAB_PARTY == "Yoldaşlar", "language switches to Turkish")
 SlashCmdList.RAVENWATCH("away")
