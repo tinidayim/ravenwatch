@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.1.0-beta.2
 
 - Rivalry tab: a weekly race between friends. Level ups, boss kills, rare items, mounts, new zones and profession milestones earn points; the week follows the game's weekly reset.
 - Titles of the week for whoever leads each kind of deed, including the one who died most.
