@@ -1,0 +1,19 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: huginn/go.mod
+      - run: sudo apt-get install -y lua5.4 && sudo ln -sf /usr/bin/lua5.4 /usr/local/bin/lua
+      - run: cd huginn && go vet ./... && go test ./...
+      - run: lua tests/smoke.lua
+      - run: ./tests/e2e.sh

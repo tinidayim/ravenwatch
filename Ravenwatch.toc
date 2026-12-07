@@ -1,0 +1,14 @@
+## Interface: 16001
+## Title: |cffb48cffRavenwatch|r
+## Notes: A raven for your party: see what your friends did while you were away, even when you never play at the same time.
+## Author: Ravenwatch Crew
+## Version: @project-version@
+## IconTexture: Interface\Icons\Spell_Nature_RavenForm
+## SavedVariables: RavenwatchDB
+## OptionalDeps: Ravenwatch_Muninn
+## AddonCompartmentFunc: Ravenwatch_Toggle
+## X-Website: https://github.com/OWNER/ravenwatch
+
+Locale.lua
+Core.lua
+UI.lua

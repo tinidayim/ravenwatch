@@ -1,0 +1,45 @@
+name: Release
+
+# Push a tag like v0.1.0 to publish: the addon goes to CurseForge (when
+# CF_API_KEY is set) and to a GitHub release, and Huginn is built for every OS.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  addon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: BigWigsMods/packager@v2
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+
+  huginn:
+    needs: addon
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: huginn/go.mod
+      - name: Build Huginn
+        run: |
+          cd huginn
+          for t in windows/amd64 darwin/arm64 darwin/amd64 linux/amd64; do
+            os=${t%/*}; arch=${t#*/}; ext=""
+            [ "$os" = windows ] && ext=.exe
+            GOOS=$os GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "huginn$ext" .
+            zip -j "../Huginn-${GITHUB_REF_NAME}-$os-$arch.zip" "huginn$ext"
+            rm "huginn$ext"
+          done
+      - name: Attach to the release
+        run: gh release upload "$GITHUB_REF_NAME" Huginn-*.zip --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
