@@ -1,100 +1,105 @@
 # Ravenwatch
 
-Ayrı saatlerde oynayan arkadaşlar için WoW: Forever addon'u. Oyuna her girdiğinde, sen yokken arkadaşlarının ne yaptığını görürsün: kaç seviye atladılar, hangi bossları devirdiler, nerede öldüler, ne kazandılar, şu an neredeler.
+A World of Warcraft: Forever addon for friends who play at different times. Every time you log in, you see what your friends did while you were away: how many levels they gained, which bosses they defeated, where they died, what they found, and where they are now.
 
-İsim, Odin'in iki kuzgunundan geliyor. Bu kuzgunlar her gün dünyayı dolaşıp olup biteni Odin'e anlatır:
+The name comes from Odin's two ravens. Every day they fly over the world and tell Odin what happened:
 
-| Parça | Ne yapar |
+| Part | What it does |
 | --- | --- |
-| **Ravenwatch** | Oyundaki addon. Senin başına gelenleri kaydeder, arkadaşlarınınkileri gösterir. |
-| **Huginn** | Bilgisayarında arka planda çalışan küçük bir uygulama. Oyundan çıkınca kayıtlarını ortak klasöre götürür, arkadaşlarının kayıtlarını oyuna getirir. |
-| **Ravenwatch_Muninn** | Huginn'in otomatik yazdığı küçük bir veri addon'u. Arkadaşlarının haberlerini taşır, sen dokunmazsın. |
+| **Ravenwatch** | The in-game addon. It records what happens to you and shows what happened to your friends. |
+| **Huginn** | A small app that runs in the background on your computer. When you log out, it carries your chronicle to a shared folder, and it brings your friends' chronicles into your game. |
+| **Ravenwatch_Muninn** | A small data addon that Huginn writes for you. It holds your friends' news; you never touch it. |
 
 ```
-Sen oyundan çıkarsın ─▶ Huginn kaydını ortak klasöre koyar ─▶ Google Drive / Dropbox eşitler
-Arkadaşın oyuna girer ◀─ Ravenwatch_Muninn'i okur ◀─ Onun Huginn'i Muninn'i yazmıştır
+You log out        ─▶ Huginn puts your chronicle in the shared folder ─▶ Google Drive / Dropbox syncs it
+Your friend logs in ◀─ the game loads Ravenwatch_Muninn ◀─ their Huginn has already written it
 ```
 
-Addon internete çıkmaz. Huginn oyuna dokunmaz, yalnızca addon'un kayıt dosyasını okur ve bir veri dosyası yazar. Yazdığı dosyada yalnızca veri vardır, kod yoktur. Bir arkadaşının dosyası senin oyununda hiçbir şey çalıştıramaz.
+The addon never goes online. Huginn never touches the game: it only reads the addon's saved file and writes a data file back. That file holds data only, never code, so a friend's file can't run anything in your game.
 
-## Kurulum (her arkadaş için)
+## Setup (for each friend)
 
-### 1. Ortak klasör (bir kişi bir kez yapar)
+### 1. Shared folder (one person, once)
 
-Google Drive'da (ya da Dropbox, OneDrive) `Ravenwatch` adında bir klasör aç ve diğer ikisiyle düzenleme izniyle paylaş. Herkesin bilgisayarında Google Drive masaüstü uygulaması kurulu olmalı, klasör bilgisayarda normal bir klasör gibi görünmeli.
+Create a folder called `Ravenwatch` in Google Drive (or Dropbox, or OneDrive) and share it with your friends with edit rights. Everyone needs the desktop app of that service, so the folder shows up as a normal folder on their computer.
 
-### 2. Addon
+### 2. The addon
 
-1. Bu reponun **Releases** sayfasından en yeni `Ravenwatch-vX.Y.Z.zip` dosyasını indir.
-2. Zip'in içindeki `Ravenwatch` klasörünü şuraya kopyala:
+1. Download the latest `Ravenwatch-vX.Y.Z-forever.zip` from this repository's **Releases** page.
+2. Copy the `Ravenwatch` folder from the zip into:
    - Windows: `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns\`
-   - Mac: `/Applications/World of Warcraft/_forever_/Interface/AddOns/`
+   - macOS: `/Applications/World of Warcraft/_forever_/Interface/AddOns/`
 
-CurseForge'da yayınlandıktan sonra CurseForge uygulamasıyla da kurulabilir.
+Once Ravenwatch is on CurseForge, you can install it with the CurseForge app instead.
 
 ### 3. Huginn
 
-1. Aynı Releases sayfasından işletim sistemine uygun Huginn dosyasını indir:
+1. From the same Releases page, download the Huginn build for your system:
    - Windows: `Huginn-…-windows-amd64.zip`
-   - Mac (M1/M2/M3/M4): `Huginn-…-darwin-arm64.zip`
-   - Mac (Intel): `Huginn-…-darwin-amd64.zip`
-2. Zip'i aç ve Huginn'i çalıştır. İlk açılışta üç soru sorar:
-   - **Adın:** Arkadaşlarının seni göreceği isim. Örnek: `Kaan`. Üçünüzün adı farklı olmalı.
-   - **WoW Forever klasörü:** İçinde `Interface` ve `WTF` klasörleri olan klasör. Huginn çoğu zaman kendisi bulur, Enter'a basman yeter.
-   - **Ortak klasör:** 1. adımdaki klasörün bilgisayardaki yolu.
-3. Pencereyi küçült ve açık bırak. Ayarları değiştirmek istersen `huginn -setup` ile çalıştır.
+   - macOS on Apple silicon (M1 and later): `Huginn-…-darwin-arm64.zip`
+   - macOS on Intel: `Huginn-…-darwin-amd64.zip`
+   - Linux: `Huginn-…-linux-amd64.zip`
+2. Unzip it and run Huginn. The first time, it asks three questions:
+   - **Your name:** the name your friends will see, for example `Kaan`. Each friend needs a different name.
+   - **WoW Forever folder:** the folder that holds `Interface` and `WTF`. Huginn usually finds it on its own; just press Enter.
+   - **Shared folder:** where the folder from step 1 is on your computer.
+3. Minimize the window and leave it running. To change the answers later, run `huginn -setup`.
 
-**Mac'te ilk açılış:** Uygulama imzasız olduğu için macOS engelleyebilir. Terminal'de bir kez şunu çalıştır:
+**macOS, first launch:** Huginn is not signed, so macOS may block it. Run this once in Terminal:
 
 ```bash
 xattr -d com.apple.quarantine ~/Downloads/huginn
 ```
 
-**Windows'ta ilk açılış:** "Windows bilgisayarınızı korudu" uyarısı çıkarsa *Ek bilgi → Yine de çalıştır*.
+**Windows, first launch:** if you see "Windows protected your PC", choose *More info → Run anyway*.
 
-**Her açılışta kendiliğinden başlasın:** Windows'ta `huginn.exe` kısayolunu `Win+R → shell:startup` klasörüne koy. Mac'te *Sistem Ayarları → Genel → Giriş Öğeleri*'ne ekle.
+**Start with your computer:** on Windows, put a shortcut to `huginn.exe` in the folder that `Win+R → shell:startup` opens. On macOS, add it under *System Settings → General → Login Items*.
 
-> Huginn'i WoW'dan **önce** bir kez çalıştır. WoW addon listesini yalnızca açılırken okur. `Ravenwatch_Muninn` klasörü oyun açıkken oluşursa, oyunu bir kez kapatıp açman gerekir.
+> Run Huginn once **before** you start WoW. The game only reads the addon list when it starts, so if the `Ravenwatch_Muninn` folder appears while the game is open, restart the game once.
 
-## Oyunda
+## In game
 
-| Komut | Ne yapar |
+| Command | What it does |
 | --- | --- |
-| `/ravenwatch` veya `/rwatch` | Pencereyi açar ya da kapatır. Oyunda varsa minimap addon menüsünde de bulunur. |
-| `/ravenwatch away` | "Sen yokken" özetini yeniden gösterir. |
-| `/ravenwatch lang tr` | Dili değiştirir. Pencerenin sağ üstünde dil menüsü de var. |
+| `/ravenwatch` or `/rwatch` | Opens or closes the window. Where the game has it, it is also in the minimap addon menu. |
+| `/ravenwatch away` | Shows the "While you were away" summary again. |
+| `/ravenwatch lang de` | Changes the language. There is also a language menu at the top right of the window. |
 
-Diller: English, Deutsch, Français, Español, Português, Italiano, Русский, 한국어, 简体中文, 繁體中文, Türkçe. Addon başlangıçta oyunun dilini kullanır. WoW'un Türkçe istemcisi olmadığı için Türkçe'yi bir kez elle seçmen gerekir.
+Languages: English, Deutsch, Français, Español, Português, Italiano, Русский, 한국어, 简体中文, 繁體中文, Türkçe. Ravenwatch starts in your game's language. Turkish has no WoW client, so pick it once by hand.
 
-Arkadaşlarının yeni haberleri oyuna girişte ya da `/reload` sonrasında görünür.
+Your friends' latest news shows up when you log in or after `/reload`.
 
-## Geliştirme
+## Development
 
 ```bash
-cd huginn && go test ./...   # Huginn testleri
-lua tests/smoke.lua          # addon, sahte bir WoW ortamında
-./tests/e2e.sh               # iki oyuncu, gerçek Huginn, gerçek addon
+cd huginn && go test ./...   # Huginn tests
+lua tests/smoke.lua          # the addon, against a fake WoW API
+./tests/e2e.sh               # two players, the real Huginn, the real addon
 ```
 
-Sürüm çıkarmak için `CHANGELOG.md`'yi güncelle, sonra bir etiket gönder:
+To release, update `CHANGELOG.md`, then push a tag:
 
 ```bash
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-GitHub Actions addon zip'ini ve dört Huginn sürümünü Releases sayfasına koyar. `CF_API_KEY` tanımlıysa addon'u CurseForge'a da yükler.
+GitHub Actions puts the addon zip and four Huginn builds on the Releases page. If `CF_API_KEY` is set, it also uploads the addon to CurseForge. Tags containing `alpha` or `beta` become pre-releases.
 
-### CurseForge'a bağlamak (bir kez)
+### Connecting CurseForge (once)
 
-1. CurseForge'da yeni bir WoW projesi aç (Ravenwatch). Açıklama için `CURSEFORGE.md`'yi kullan.
-2. Proje numarasını `Ravenwatch.toc` dosyasına ekle: `## X-Curse-Project-ID: 123456`
-3. https://legacy.curseforge.com/account/api-tokens adresinden bir API anahtarı al. GitHub'da *Settings → Secrets and variables → Actions* altına `CF_API_KEY` adıyla ekle.
+1. Create a new WoW project on CurseForge called Ravenwatch. Use `CURSEFORGE.md` for the description.
+2. Add the project ID to `Ravenwatch.toc`: `## X-Curse-Project-ID: 123456`
+3. Create an API token at https://legacy.curseforge.com/account/api-tokens and add it on GitHub under *Settings → Secrets and variables → Actions* as `CF_API_KEY`.
 
-## Henüz oyunda doğrulanmayanlar
+## Not yet checked in game
 
-Bu sürüm oyunun içinde denenmedi. İlk akşam şunlara bakılmalı:
+This version has not been run inside the game yet. On the first evening, check:
 
-- **Arayüz numarası:** `Ravenwatch.toc` içindeki `## Interface: 16001`, Forever'ın 1.60.1 sürüm numarasından tahmin edildi. Oyunda `/dump select(4, GetBuildInfo())` yazıp çıkan sayıyı buraya koy. Numara tutmazsa addon listesinde "Load out of date AddOns" kutusunu işaretlemek de çalışır.
-- **AddOns klasörü:** Klasörün adı `_forever_` değilse README'deki yolları düzelt.
-- **Türkçe karakterler:** WoW'un fontunda `ş, ğ, ı` harfleri yoksa kutucuk görünür. Öyleyse haber ver, düzeltilir.
-- **Boss olayları:** Boss öldürme kaydı `ENCOUNTER_END` olayına dayanıyor. Forever'da bu olayın gizli değer döndürüp döndürmediği bilinmiyor.
+- **Interface number:** `## Interface: 16001` in `Ravenwatch.toc`. The CurseForge packager recognizes it as WoW Forever. To confirm, type `/dump select(4, GetBuildInfo())` in game. If it doesn't match, ticking "Load out of date AddOns" in the addon list also works.
+- **AddOns folder:** if the game folder is not called `_forever_`, fix the paths above.
+- **Fonts:** the game font may lack some letters (for example Turkish `ş, ğ, ı`), which then show as boxes. Please open an issue.
+- **Boss kills:** they come from the `ENCOUNTER_END` event. It is not known yet whether Forever hides its values from addons.
+
+## License
+
+MIT
